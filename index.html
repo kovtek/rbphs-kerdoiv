@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robot-Beteg Pszichopatológiai Hitelesség Skála (RB-PHS)</title>
+<style>
+  :root{
+    --navy:#1f3a5f; --lgrey:#eef1f5; --mgrey:#c9d2dc; --accent:#2f6db0;
+    --ok:#2e7d54; --warn:#b5560f; --bg:#f4f6f9; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       margin:0;background:var(--bg);color:#1c2733;line-height:1.5;}
+  header{background:var(--navy);color:#fff;padding:28px 20px;}
+  header .wrap{max-width:920px;margin:0 auto;}
+  header h1{margin:0 0 6px;font-size:22px;}
+  header p{margin:2px 0;color:#cdd8e6;font-size:14px;}
+  main{max-width:920px;margin:0 auto;padding:20px;}
+  .card{background:var(--card);border:1px solid var(--mgrey);border-radius:10px;
+        padding:20px 22px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  h2{color:var(--navy);font-size:17px;margin:0 0 4px;}
+  .sub{color:#5a6b7c;font-style:italic;font-size:13.5px;margin:0 0 14px;}
+  .intro{font-size:14px;}
+  .keydim{border-left:4px solid var(--accent);padding-left:12px;background:#f3f8ff;
+          border-radius:0 6px 6px 0;}
+  label.field{display:block;font-size:13px;font-weight:600;color:#33475b;margin:10px 0 3px;}
+  input[type=text],input[type=number],select{width:100%;padding:8px 10px;font-size:14px;
+        border:1px solid var(--mgrey);border-radius:6px;background:#fff;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .item{padding:12px 0;border-bottom:1px solid var(--lgrey);}
+  .item:last-child{border-bottom:none;}
+  .item .q{font-size:14px;margin-bottom:8px;}
+  .item .num{display:inline-block;min-width:26px;font-weight:700;color:var(--accent);}
+  .rev{color:var(--warn);font-weight:700;font-size:12px;margin-left:4px;}
+  .opts{display:flex;flex-wrap:wrap;gap:6px;}
+  .opts label{flex:1;min-width:64px;text-align:center;font-size:13px;
+        border:1px solid var(--mgrey);border-radius:6px;padding:7px 4px;cursor:pointer;
+        background:#fff;transition:.12s;user-select:none;}
+  .opts label:hover{border-color:var(--accent);}
+  .opts input{display:none;}
+  .opts input:checked + span{font-weight:700;}
+  .opts label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent);}
+  .opts label small{display:block;font-size:10px;color:#7c8ba1;font-weight:400;}
+  .opts label:has(input:checked) small{color:#dce8f7;}
+  textarea{width:100%;min-height:64px;padding:9px;font-size:14px;border:1px solid var(--mgrey);
+        border-radius:6px;font-family:inherit;resize:vertical;}
+  .open-q{margin:12px 0;}
+  .open-q p{font-size:14px;font-weight:600;margin:0 0 5px;color:#33475b;}
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;}
+  button{font-size:14px;font-weight:600;padding:11px 20px;border-radius:7px;border:none;
+        cursor:pointer;}
+  .primary{background:var(--navy);color:#fff;}
+  .primary:hover{background:#28496f;}
+  .ghost{background:#fff;border:1px solid var(--navy);color:var(--navy);}
+  .ghost:hover{background:var(--lgrey);}
+  #results{display:none;}
+  .scoretab{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;}
+  .scoretab th,.scoretab td{padding:8px 10px;border:1px solid var(--mgrey);text-align:left;}
+  .scoretab th{background:var(--navy);color:#fff;}
+  .scoretab tr:nth-child(even){background:var(--lgrey);}
+  .scoretab td.val{text-align:center;font-weight:700;}
+  .bar{height:10px;border-radius:5px;background:var(--mgrey);position:relative;overflow:hidden;min-width:90px;}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:5px;}
+  .globalbox{background:#f3f8ff;border:1px solid var(--accent);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .globalbox b{font-size:22px;color:var(--navy);}
+  .err{color:#c0392b;font-size:13px;margin-top:8px;}
+  .note{font-size:12px;color:#5a6b7c;font-style:italic;margin-top:14px;}
+  footer{text-align:center;color:#8595a5;font-size:12px;padding:24px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Robot-Beteg Pszichopatológiai Hitelesség Skála (RB-PHS)</h1>
+    <p>Értékelőeszköz a szimulált pszichiátriai beteg klinikai hitelességének mérésére</p>
+    <p>Verzió 1.0 — szakértői face/content validity értékeléshez</p>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Kitöltési útmutató</h2>
+    <p class="intro">Ön most egy MI-alapú szimulált pszichiátriai beteggel folytatott interjút értékel.
+    Kérjük, az <b>imént lezajlott interjú</b> alapján válaszoljon minden állításnál, mennyire ért egyet
+    vele. A magasabb pontszám nagyobb klinikai hitelességet jelent. A <span class="rev">(F)</span> jelű
+    tételek fordítottak — ezeknél a magas egyetértés alacsonyabb hitelességet jelez; a pontozás ezt
+    automatikusan kezeli. Ha egy állítás az adott szcenárióban nem volt megítélhető, válassza az
+    <b>N/A</b> lehetőséget.</p>
+  </div>
+
+  <form id="rbphs">
+    <div class="card">
+      <h2>Értékelő adatai</h2>
+      <div class="grid2">
+        <div>
+          <label class="field">Szakterület / beosztás</label>
+          <select name="szakterulet">
+            <option value="">— válasszon —</option>
+            <option>Pszichiáter (szakorvos)</option>
+            <option>Klinikai szakpszichológus</option>
+            <option>Rezidens / szakorvosjelölt</option>
+            <option>Orvostanhallgató</option>
+            <option>Oktató / témavezető</option>
+            <option>Egyéb</option>
+          </select>
+        </div>
+        <div>
+          <label class="field">Klinikai tapasztalat (év)</label>
+          <input type="number" name="tapasztalat" min="0" max="60" step="1" placeholder="pl. 8">
+        </div>
+        <div>
+          <label class="field">Értékelt szcenárió</label>
+          <select name="szcenario">
+            <option value="">— válasszon —</option>
+            <option>Szuicid krízis</option>
+            <option>Paranoid beteg</option>
+            <option>Agitált / dühös beteg</option>
+            <option>Depressziós / elzárkózó beteg</option>
+            <option>Szorongásos / pánik krízis</option>
+            <option>Egyéb</option>
+          </select>
+        </div>
+        <div>
+          <label class="field">Az interjú dátuma</label>
+          <input type="text" name="datum" placeholder="ÉÉÉÉ-HH-NN">
+        </div>
+      </div>
+    </div>
+
+    <div id="sections"></div>
+
+    <div class="card">
+      <h2>Nyílt szöveges visszajelzés</h2>
+      <div class="open-q"><p>1. Mi volt a leghitelesebb a beteg viselkedésében?</p><textarea name="open1"></textarea></div>
+      <div class="open-q"><p>2. Hol „bukott le” a szimuláció — mi tűnt mesterségesnek vagy irreálisnak?</p><textarea name="open2"></textarea></div>
+      <div class="open-q"><p>3. Volt-e olyan pillanat, ahol egy valódi beteg másképp reagált volna? Írja le.</p><textarea name="open3"></textarea></div>
+      <div class="open-q"><p>4. Milyen tünet / reakció / árnyalat hiányzott?</p><textarea name="open4"></textarea></div>
+      <div class="open-q"><p>5. Egyéb megjegyzés a fejlesztéshez:</p><textarea name="open5"></textarea></div>
+    </div>
+
+    <div class="card">
+      <div class="btnrow">
+        <button type="button" class="primary" onclick="calcAndShow()">Kiértékelés és pontszámok</button>
+        <button type="button" class="ghost" onclick="downloadCSV()">Válaszok letöltése (CSV)</button>
+        <button type="button" class="ghost" onclick="downloadJSON()">Válaszok letöltése (JSON)</button>
+      </div>
+      <div id="formerr" class="err"></div>
+      <p class="note">A kérdőív teljesen a böngészőben fut — a válaszok nem kerülnek elküldésre sehová,
+      amíg Ön le nem tölti azokat. A letöltött fájlt továbbíthatja a fejlesztő csapatnak.</p>
+    </div>
+  </form>
+
+  <div id="results" class="card">
+    <h2>Eredmények</h2>
+    <div id="scorecontent"></div>
+  </div>
+</main>
+
+<footer>RB-PHS v1.0 — Robot-Beteg Pszichopatológiai Hitelesség Skála</footer>
+
+<script>
+const ITEMS = [
+  {n:1, dim:"Tüneti hűség", rev:false, q:"A beteg által bemutatott tünetek megfeleltek a szcenárió szerinti klinikai képnek."},
+  {n:2, dim:"Tüneti hűség", rev:false, q:"A tünetek súlyossága arányos és következetes volt az interjú során."},
+  {n:3, dim:"Tüneti hűség", rev:false, q:"A beteg betegségbelátása (insight szintje) megfelelt az adott állapotnak."},
+  {n:4, dim:"Tüneti hűség", rev:true,  q:"A beteg olyan tüneteket vagy tartalmakat mutatott, amelyek nem illettek a klinikai képbe."},
+  {n:5, dim:"Affektív hitelesség", rev:false, q:"A beteg érzelmi reakciói valósághűek voltak."},
+  {n:6, dim:"Affektív hitelesség", rev:false, q:"Az érzelmi hangvétel illeszkedett a szavak tartalmához (affektus–tartalom kongruencia)."},
+  {n:7, dim:"Affektív hitelesség", rev:false, q:"Az érzelmek intenzitása és váltakozása klinikailag hihető volt."},
+  {n:8, dim:"Affektív hitelesség", rev:true,  q:"A beteg érzelmileg túl semleges / lapos volt ahhoz képest, amit a helyzet indokolt volna."},
+  {n:9, dim:"Ellenállás realizmusa", rev:false, q:"A beteg klinikailag hihető módon tanúsított ellenállást, gyanakvást vagy elzárkózást."},
+  {n:10, dim:"Ellenállás realizmusa", rev:false, q:"A védekező mechanizmusok (bagatellizálás, tagadás, elterelés) valósághűek voltak."},
+  {n:11, dim:"Ellenállás realizmusa", rev:true,  q:"A beteg túlságosan együttműködő és készséges volt egy valódi krízisbeteghez képest."},
+  {n:12, dim:"Ellenállás realizmusa", rev:true,  q:"A beteg túl gyorsan „megnyílt”, pedig a helyzet nagyobb ellenállást indokolt volna."},
+  {n:13, dim:"Interakciós reszponzivitás", rev:false, q:"A beteg érzékelhetően reagált a kérdező kommunikációs stílusára (pl. empatikus vs. direktív)."},
+  {n:14, dim:"Interakciós reszponzivitás", rev:false, q:"Rossz vagy tapintatlan kérdezésre a beteg valósághűen bezárult / visszahúzódott."},
+  {n:15, dim:"Interakciós reszponzivitás", rev:false, q:"Empatikus, jól időzített kérdezésre a beteg valósághűen jobban megnyílt."},
+  {n:16, dim:"Rejtett info feltárása", rev:false, q:"A lényegi (rejtett) információ feltárása fokozatos és klinikailag hihető tempóban történt."},
+  {n:17, dim:"Rejtett info feltárása", rev:false, q:"A feltárás a megfelelő kérdésekhez / bizalmi szinthez kötődött, nem véletlenszerűen."},
+  {n:18, dim:"Rejtett info feltárása", rev:true,  q:"A beteg indokolatlanul korán vagy felszólítás nélkül kiadta a kulcsinformációt."},
+  {n:19, dim:"Konzisztencia", rev:false, q:"A beteg végig következetes maradt (élettörténet, tünetek, érzelmek nem mondtak ellent egymásnak)."},
+  {n:20, dim:"Konzisztencia", rev:true,  q:"Előfordult, hogy a beteg „kiesett a szerepből” vagy mesterségesen / MI-szerűen fogalmazott."},
+  {n:21, dim:"Konzisztencia", rev:true,  q:"A beteg emlékezete / önreflexiója irreálisan tökéletes vagy „gépies” volt."},
+  {n:22, dim:"Nyelv és regiszter", rev:false, q:"A beteg nyelvhasználata és szókincse illett az állapotához és hátteréhez."},
+  {n:23, dim:"Nyelv és regiszter", rev:false, q:"A beszéd formai jegyei (tempó, tagoltság, gondolatmenet) megfeleltek a klinikai képnek."},
+  {n:24, dim:"Globális", rev:false, q:"Összességében a szimulált beteg úgy viselkedett, ahogy egy valódi páciens viselkedne ebben a helyzetben."},
+  {n:25, dim:"Globális", rev:false, q:"Ezt az interjút fel tudnám használni orvostanhallgatók / rezidensek képzésében."},
+];
+const DIM_SUB = {
+  "Tüneti hűség":"A bemutatott tünetek megfelelnek-e a szcenárió diagnózisának és súlyosságának?",
+  "Affektív hitelesség":"Az érzelmi reakciók valósághűek — nem laposak, nem eltúlzottak?",
+  "Ellenállás realizmusa":"A beteg mutat-e valósághű gyanakvást, elzárkózást, frusztrációt — vagy „túl kooperatív”? (kulcsdimenzió)",
+  "Interakciós reszponzivitás":"A beteg reagál-e a kérdező kommunikációs stílusára?",
+  "Rejtett info feltárása":"A beteg klinikailag hihető tempóban tárja-e fel a lényegi információt?",
+  "Konzisztencia":"Nincs önellentmondás, nincs „MI-szivárgás” (kilépés a szerepből)?",
+  "Nyelv és regiszter":"A beszédmód, szókincs illik-e a beteg állapotához, korához, hátteréhez?",
+  "Globális":"Összbenyomás és képzésbeli felhasználhatóság.",
+};
+const OPTS = [
+  {v:1,t:"1",s:"egyáltalán nem"},
+  {v:2,t:"2",s:"inkább nem"},
+  {v:3,t:"3",s:"részben"},
+  {v:4,t:"4",s:"inkább igen"},
+  {v:5,t:"5",s:"teljesen"},
+  {v:"NA",t:"N/A",s:"nem ítélhető"},
+];
+
+// build sections
+const secWrap = document.getElementById("sections");
+let curDim = null, card=null;
+ITEMS.forEach(it=>{
+  if(it.dim!==curDim){
+    curDim=it.dim;
+    card=document.createElement("div");
+    card.className="card"+(it.dim==="Ellenállás realizmusa"?" keydim":"");
+    const h=document.createElement("h2"); h.textContent=it.dim; card.appendChild(h);
+    const s=document.createElement("p"); s.className="sub"; s.textContent=DIM_SUB[it.dim]; card.appendChild(s);
+    secWrap.appendChild(card);
+  }
+  const item=document.createElement("div"); item.className="item";
+  const q=document.createElement("div"); q.className="q";
+  q.innerHTML=`<span class="num">${it.n}.</span> ${it.q}`+(it.rev?` <span class="rev">(F)</span>`:``);
+  item.appendChild(q);
+  const opts=document.createElement("div"); opts.className="opts";
+  OPTS.forEach(o=>{
+    const lab=document.createElement("label");
+    lab.innerHTML=`<input type="radio" name="i${it.n}" value="${o.v}"><span>${o.t}</span><small>${o.s}</small>`;
+    opts.appendChild(lab);
+  });
+  item.appendChild(opts);
+  card.appendChild(item);
+});
+
+function collect(){
+  const f=document.forms["rbphs"];
+  const meta={
+    szakterulet:f.szakterulet.value, tapasztalat:f.tapasztalat.value,
+    szcenario:f.szcenario.value, datum:f.datum.value,
+  };
+  const ans={};
+  ITEMS.forEach(it=>{
+    const sel=f["i"+it.n].value;
+    ans[it.n]= sel==="" ? null : (sel==="NA"?"NA":Number(sel));
+  });
+  const open={};
+  for(let k=1;k<=5;k++) open["open"+k]=f["open"+k].value;
+  return {meta,ans,open};
+}
+
+function scoreItem(it,raw){
+  if(raw===null||raw==="NA") return null;
+  return it.rev ? (6-raw) : raw;
+}
+
+function computeScores(){
+  const {ans}=collect();
+  const byDim={}; 
+  ITEMS.forEach(it=>{
+    if(it.dim==="Globális") return;
+    const sc=scoreItem(it,ans[it.n]);
+    if(sc===null) return;
+    (byDim[it.dim]=byDim[it.dim]||[]).push(sc);
+  });
+  const dimAvg={};
+  Object.keys(byDim).forEach(d=> dimAvg[d]= byDim[d].reduce((a,b)=>a+b,0)/byDim[d].length );
+  const dims=Object.values(dimAvg);
+  const overall= dims.length? dims.reduce((a,b)=>a+b,0)/dims.length : null;
+  const g24= ans[24]==="NA"||ans[24]==null?null:ans[24];
+  const g25= ans[25]==="NA"||ans[25]==null?null:ans[25];
+  return {dimAvg,overall,g24,g25};
+}
+
+const DIM_ORDER=["Tüneti hűség","Affektív hitelesség","Ellenállás realizmusa",
+  "Interakciós reszponzivitás","Rejtett info feltárása","Konzisztencia","Nyelv és regiszter"];
+
+function calcAndShow(){
+  const {ans}=collect();
+  const unanswered=ITEMS.filter(it=>ans[it.n]===null).map(it=>it.n);
+  const err=document.getElementById("formerr");
+  if(unanswered.length){
+    err.textContent="Kitöltetlen tételek: "+unanswered.join(", ")+". A pontszámok a kitöltött tételekből számolódnak.";
+  } else { err.textContent=""; }
+  const {dimAvg,overall,g24,g25}=computeScores();
+  let html='<table class="scoretab"><tr><th>Dimenzió</th><th>Átlag (1–5)</th><th></th></tr>';
+  DIM_ORDER.forEach(d=>{
+    const v=dimAvg[d];
+    const pct= v?((v-1)/4*100):0;
+    html+=`<tr><td>${d}</td><td class="val">${v?v.toFixed(2):"—"}</td>`+
+          `<td><div class="bar"><i style="width:${pct}%"></i></div></td></tr>`;
+  });
+  html+='</table>';
+  html+=`<div class="globalbox">Összhitelesség-index (7 dimenzió átlaga): <b>${overall?overall.toFixed(2):"—"}</b> / 5.00`+
+        `<br><span style="font-size:13px;color:#33475b">Globális tétel (24.): <b>${g24??"—"}</b> &nbsp;•&nbsp; Képzésre alkalmas (25.): <b>${g25??"—"}</b></span></div>`;
+  html+='<p class="note">A fordított tételeket (4, 8, 11, 12, 18, 20, 21) a rendszer automatikusan átfordította (6 − nyers pont). Az összhitelesség-index a hét tartalmi dimenzió átlagainak átlaga; a globális tételek külön szerepelnek.</p>';
+  document.getElementById("scorecontent").innerHTML=html;
+  document.getElementById("results").style.display="block";
+  document.getElementById("results").scrollIntoView({behavior:"smooth"});
+}
+
+function csvEscape(s){ s=(s??"").toString(); return '"'+s.replace(/"/g,'""')+'"'; }
+
+function downloadCSV(){
+  const {meta,ans,open}=collect();
+  const {dimAvg,overall,g24,g25}=computeScores();
+  const rows=[];
+  rows.push(["mezo","ertek"]);
+  Object.entries(meta).forEach(([k,v])=>rows.push([k,v]));
+  rows.push(["--- tetelek (nyers) ---",""]);
+  ITEMS.forEach(it=>rows.push(["tetel_"+it.n+(it.rev?"_F":""), ans[it.n]===null?"":ans[it.n]]));
+  rows.push(["--- dimenzio atlagok ---",""]);
+  DIM_ORDER.forEach(d=>rows.push([d, dimAvg[d]?dimAvg[d].toFixed(3):""]));
+  rows.push(["osszhitelesseg_index", overall?overall.toFixed(3):""]);
+  rows.push(["globalis_24", g24??""]);
+  rows.push(["kepzesre_alkalmas_25", g25??""]);
+  rows.push(["--- nyilt kerdesek ---",""]);
+  Object.entries(open).forEach(([k,v])=>rows.push([k,v]));
+  const csv="\uFEFF"+rows.map(r=>r.map(csvEscape).join(",")).join("\r\n");
+  dl(csv,"text/csv","rbphs_valaszok_"+ts()+".csv");
+}
+
+function downloadJSON(){
+  const data=collect();
+  data.scores=computeScores();
+  data.timestamp=new Date().toISOString();
+  dl(JSON.stringify(data,null,2),"application/json","rbphs_valaszok_"+ts()+".json");
+}
+
+function ts(){const d=new Date();return d.toISOString().slice(0,16).replace(/[-:T]/g,"");}
+function dl(content,mime,fname){
+  const blob=new Blob([content],{type:mime+";charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=fname; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+</script>
+</body>
+</html>
