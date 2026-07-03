@@ -143,12 +143,15 @@
     <div class="card">
       <div class="btnrow">
         <button type="button" class="primary" onclick="calcAndShow()">Kiértékelés és pontszámok</button>
+        <button type="button" class="primary" id="submitBtn" onclick="submitToSheet()">Válaszok beküldése</button>
         <button type="button" class="ghost" onclick="downloadCSV()">Válaszok letöltése (CSV)</button>
         <button type="button" class="ghost" onclick="downloadJSON()">Válaszok letöltése (JSON)</button>
       </div>
       <div id="formerr" class="err"></div>
-      <p class="note">A kérdőív teljesen a böngészőben fut — a válaszok nem kerülnek elküldésre sehová,
-      amíg Ön le nem tölti azokat. A letöltött fájlt továbbíthatja a fejlesztő csapatnak.</p>
+      <div id="submitmsg" style="margin-top:10px;font-size:14px;"></div>
+      <p class="note">A „Válaszok beküldése” gomb a kitöltést közvetlenül elküldi a kutatócsoport
+      központi táblázatába. A letöltés gombok tartaléknak megmaradnak: ha nincs internet vagy a beküldés
+      nem sikerül, letöltheti a válaszokat és elküldheti a csapatnak.</p>
     </div>
   </form>
 
@@ -161,6 +164,12 @@
 <footer>RB-PHS v1.0 — Robot-Beteg Pszichopatológiai Hitelesség Skála</footer>
 
 <script>
+// ===================================================================
+// IDE MÁSOLD BE a Google Apps Script webalkalmazás URL-jét (lásd útmutató).
+// Amíg üres marad (""), a "Beküldés" gomb figyelmeztet, hogy nincs beállítva.
+const SHEET_URL = "";
+// ===================================================================
+
 const ITEMS = [
   {n:1, dim:"Tüneti hűség", rev:false, q:"A beteg által bemutatott tünetek megfeleltek a szcenárió szerinti klinikai képnek."},
   {n:2, dim:"Tüneti hűség", rev:false, q:"A tünetek súlyossága arányos és következetes volt az interjú során."},
@@ -325,6 +334,46 @@ function downloadJSON(){
   data.scores=computeScores();
   data.timestamp=new Date().toISOString();
   dl(JSON.stringify(data,null,2),"application/json","rbphs_valaszok_"+ts()+".json");
+}
+
+function buildPayload(){
+  const data=collect();
+  data.scores=computeScores();
+  data.timestamp=new Date().toISOString();
+  return data;
+}
+
+function submitToSheet(){
+  const msg=document.getElementById("submitmsg");
+  if(!SHEET_URL){
+    msg.style.color="#b5560f";
+    msg.textContent="A beküldés még nincs beállítva (hiányzik a Google Sheet cím). Addig kérjük, használja a „Válaszok letöltése” gombot.";
+    return;
+  }
+  const {ans}=collect();
+  const unanswered=ITEMS.filter(it=>ans[it.n]===null).map(it=>it.n);
+  if(unanswered.length){
+    if(!confirm("Kitöltetlen tételek: "+unanswered.join(", ")+".\nBiztosan beküldi így?")) return;
+  }
+  const btn=document.getElementById("submitBtn");
+  btn.disabled=true; btn.textContent="Beküldés…";
+  msg.style.color="#5a6b7c"; msg.textContent="Beküldés folyamatban…";
+  // text/plain elkerüli a CORS preflight-et; az Apps Script JSON-ként olvassa
+  fetch(SHEET_URL, {
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(buildPayload())
+  }).then(r=>r.json()).then(res=>{
+    if(res && res.result==="success"){
+      msg.style.color="#2e7d54";
+      msg.textContent="✓ Köszönjük! A válaszok sikeresen beérkeztek.";
+      btn.textContent="Beküldve ✓";
+    } else { throw new Error(res && res.message ? res.message : "ismeretlen hiba"); }
+  }).catch(err=>{
+    msg.style.color="#c0392b";
+    msg.textContent="A beküldés nem sikerült ("+err.message+"). Kérjük, töltse le a válaszokat (CSV) és küldje el a csapatnak.";
+    btn.disabled=false; btn.textContent="Válaszok beküldése";
+  });
 }
 
 function ts(){const d=new Date();return d.toISOString().slice(0,16).replace(/[-:T]/g,"");}
